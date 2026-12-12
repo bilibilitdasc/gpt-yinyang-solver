@@ -1,0 +1,52 @@
+{
+  "name": "cadical-wasm",
+  "version": "0.1.2",
+  "description": "CaDiCaL SAT solver compiled to WebAssembly, for Node.js and browsers",
+  "license": "MIT",
+  "author": "David Greenspan",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dgreensp/cadical-wasm.git"
+  },
+  "homepage": "https://github.com/dgreensp/cadical-wasm#readme",
+  "bugs": "https://github.com/dgreensp/cadical-wasm/issues",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./cadical.wasm": "./dist/cadical.wasm"
+  },
+  "files": [
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "fetch-cadical": "scripts/fetch-cadical.sh",
+    "build": "scripts/build-wasm.sh",
+    "prepack": "npm run build",
+    "test": "tsc -p test && node --test"
+  },
+  "keywords": [
+    "sat",
+    "sat-solver",
+    "cadical",
+    "wasm",
+    "webassembly",
+    "cnf",
+    "dimacs",
+    "ipasir",
+    "constraint-solving"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.2",
+    "typescript": "^7.0.2"
+  }
+}

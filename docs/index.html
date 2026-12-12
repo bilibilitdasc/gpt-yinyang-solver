@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#132b26">
+<meta name="description" content="在浏览器中录入、导入、求解和评分阴阳谜题。">
+<title>阴阳求解器</title><link rel="stylesheet" href="./styles.css">
+<script type="module" src="./app.mjs"></script>
+</head><body>
+<header class="top"><div class="wrap mast">
+  <div class="mark" aria-hidden="true"><i></i><i></i></div>
+  <div><p class="kicker">YIN–YANG SOLVER</p><h1>阴阳求解器</h1></div>
+  <span class="badge">浏览器本地运算</span>
+</div></header>
+<main class="wrap layout">
+  <section class="panel work" aria-labelledby="boardTitle">
+    <div class="bar"><div><h2 id="boardTitle">盘面</h2><p id="boardMeta">9 × 9</p></div>
+    <div class="group"><button type="button" id="example" class="quiet">载入《定式之间 II》重制版</button><button type="button" id="importOpen">导入盘面</button></div></div>
+    <div class="tools">
+      <div class="group paint" role="group" aria-label="落子工具">
+        <button type="button" data-brush="cycle" aria-pressed="true">循环</button><button type="button" data-brush="B" aria-pressed="false"><span class="dot black"></span>黑</button><button type="button" data-brush="W" aria-pressed="false"><span class="dot white"></span>白</button><button type="button" data-brush="." aria-pressed="false">擦除</button>
+      </div>
+      <div class="group soft">
+        <button type="button" id="undo" disabled>撤销</button><button type="button" id="newOpen">新盘</button><button type="button" id="zoom" aria-pressed="false">放大</button>
+      </div>
+    </div>
+    <section id="replay" class="replay" aria-labelledby="replayTitle" hidden>
+      <div class="replay-head"><div><h3 id="replayTitle">推理过程</h3><p id="replayCount" class="caption"></p></div>
+        <button id="closeReplay" class="quiet" type="button">退出回放</button>
+      </div>
+      <label for="replayRange" class="visually-hidden">推理步骤</label>
+      <input type="range" id="replayRange" min="0" max="1" value="0" step="1">
+      <div class="replay-controls" role="group" aria-label="回放控制">
+        <button type="button" id="replayStart">原始盘面</button><button type="button" id="replayPrev">上一步</button>
+        <button type="button" id="replayNext">下一步</button><button type="button" id="replayEnd">最后一步</button>
+      </div>
+      <p id="replaySummary" class="replay-summary" aria-live="polite"></p>
+      <ul class="replay-key" aria-label="盘面标记">
+        <li><span class="key-premise" aria-hidden="true"></span>前提子</li>
+        <li><span class="key-new" aria-hidden="true"></span>本步新子</li>
+        <li><span class="key-relation" aria-hidden="true"></span>关系端点</li>
+      </ul>
+    </section>
+    <div class="frame" id="frame"><div id="board" class="board" role="grid" aria-label="阴阳盘面" aria-describedby="boardHelp"></div></div>
+    <div class="under"><p id="boardHelp">点格循环：空 → 黑 → 白。也可以先选黑、白或擦除。</p><button type="button" class="quiet" id="exportBoard">导出盘面</button></div>
+    <details id="replayTrial" class="replay-trial" hidden>
+      <summary id="replayTrialTitle">展开试探分支</summary>
+      <div id="replayBranches"></div>
+    </details>
+    <details id="replayFacts" class="replay-facts" hidden><summary>本步具体结论</summary><ul id="replayItems"></ul></details>
+  </section>
+  <aside class="side">
+    <section class="panel settings" aria-labelledby="solveTitle">
+      <h2 id="solveTitle">运行设置</h2><p class="caption">单层双向试探可记第 8 级；递归搜索不计分。</p>
+      <form id="solveForm">
+        <div class="formgrid">
+          <label>模式<select id="mode"><option value="score">逻辑评分</option><option value="solve">快速求解</option></select></label>
+          <label>目标<select id="goal"><option value="one">找到一解</option><option value="unique">验证唯一性</option><option value="enum">枚举解</option></select></label>
+          <label id="uniqueEngineLabel" class="full" hidden>判定引擎<select id="uniqueEngine"><option value="gate">先判唯一（基础推理 + SAT）</option><option value="legacy">推理与搜索</option></select></label>
+          <label id="trialLabel" class="full">试探策略<select id="trial"><option value="none">不试探（只用第 1～7 级）</option><option value="look" selected>单层双向试探（第 8 级）</option><option value="common">只合并两支（第 8 级）</option><option value="dfs">完整回溯</option><option value="hybrid">双向试探辅助回溯</option></select></label>
+        </div>
+        <p class="muted note" id="configHint"></p>
+        <label id="verificationLabel" class="check" hidden><input type="checkbox" id="verify" checked> 用独立回溯验解，不影响评分</label>
+        <details><summary>高级设置</summary>
+          <div class="formgrid advanced">
+            <label>基础规则上限<input id="level" type="number" min="1" max="7" value="7" required></label>
+            <label>每支规则上限<input id="probeLevel" type="number" min="1" max="7" value="2" required></label><label>每支最多步数（0 = 到停住）<input id="probeSteps" type="number" min="0" max="2000" value="0" required></label><label>时间预算（秒）<input id="timeout" type="number" min="1" max="180" value="25" required></label>
+            <label hidden id="limitLabel">枚举上限<input id="limit" type="number" min="2" max="100" value="10" required></label>
+          </div>
+        </details>
+        <div class="solveActions"><button id="solve" class="primary" type="submit">开始运行</button><button type="button" id="cancel" hidden>停止</button></div>
+      </form>
+    </section>
+    <section class="panel result" aria-labelledby="resultTitle">
+      <div class="resultHead"><h2 id="resultTitle">结果</h2><span id="progress" class="spinner" hidden></span></div>
+      <div id="status" aria-live="polite">尚未运行</div><p id="detail" class="caption">可直接录入盘面，或用内置例题试一试。</p>
+      <div id="facts" class="facts" hidden></div>
+      <div id="resultActions" class="resultActions" hidden>
+        <label>盘面显示<select id="view"></select></label>
+        <button type="button" class="quiet" id="exportResult">导出当前解</button>
+      </div>
+      <div class="proof-actions">
+        <button type="button" id="openReplay" hidden>查看推理过程</button>
+        <p class="caption" id="proofHint" hidden></p>
+      </div>
+    </section>
+  </aside>
+</main>
+<footer class="wrap foot">阴阳规则：黑、白各自正交连成一片；任意 2×2 不得同色。盘面只在此浏览器处理。<p class="credit-line">矩阵群（MatrixGroup） · 与 ChatGPT / Codex 协作开发 · <a href="./credits.html">Credits / 致谢</a></p></footer>
+<dialog id="importDialog"><form id="importForm">
+  <div class="dialogHead"><h2>导入盘面</h2><button type="button" value="close" aria-label="关闭">×</button></div>
+  <p class="caption">可直接粘贴 puzz.link 或 pzplus 的阴阳题目链接，也可粘贴盘面文本或选择 TXT / JSON 文件。导入在浏览器本地完成。</p>
+  <label class="upload">选择文件<input type="file" id="file" accept=".txt,.json,text/plain,application/json"></label>
+  <label class="visually-hidden" for="raw">盘面文本或题目链接</label><textarea id="raw" rows="7" spellcheck="false" autocapitalize="off" aria-describedby="importFormat" placeholder="https://puzz.link/p?yinyang/…"></textarea>
+  <p class="caption" id="importFormat">文本可在首行写「行数 列数」，然后用 B、W、. 表示黑、白、空。</p>
+  <p id="importError" class="error" aria-live="polite"></p><button class="primary" type="submit">载入盘面</button>
+</form></dialog>
+<dialog id="newDialog"><form id="newForm">
+  <div class="dialogHead"><h2>新建空盘</h2><button type="button" value="close" aria-label="关闭">×</button></div>
+  <div class="formgrid"><label>行数<input id="rows" type="number" min="2" max="40" value="9" required></label><label>列数<input id="cols" type="number" min="2" max="40" value="9" required></label></div>
+  <p class="caption">支持 2～40 行、2～40 列。新建后仍可撤销。</p><button class="primary" type="submit">创建空盘</button>
+</form></dialog>
+</body></html>

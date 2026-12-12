@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Credits · 阴阳求解器</title><link rel="stylesheet" href="./styles.css"></head>
+<body><header class="top"><div class="wrap mast"><div><p class="kicker">YIN–YANG SOLVER</p><h1>Credits / 致谢</h1></div></div></header>
+<main class="wrap panel credits"><p><a href="./">返回求解器</a></p>
+<h2>项目</h2><p>本项目由矩阵群（MatrixGroup）设计，与 ChatGPT / Codex 共同研究、实现和测试。内置题目《定式之间 II》重制版由矩阵群构思并与 AI 协作构造。阴阳题型本身并非本项目原创。</p>
+<p>普通定式与出口连通性定式表来自本项目的有限窗口枚举和验证；难度评分为本项目的技术分级，不是经过统计校准的人类难度，也不是对其他题库评级的复刻。</p>
+<h2>格式兼容</h2><p>题目链接导入参考 <a href="https://github.com/robx/pzprjs">pzprjs</a> 的 <a href="https://github.com/robx/pzprjs/blob/main/src/variety/yinyang.js">阴阳定义</a> 和 <a href="https://github.com/robx/pzprjs/blob/main/src/variety-common/Encode.js">圆点编码</a>，以独立实现的三进制解码读取 <a href="https://puzz.link/">puzz.link</a> 与 <a href="https://pzplus.tck.mn/">pzplus</a> 链接。本项目与这些网站无隶属关系，不包含来自 pzplus 的题目。感谢 Kobayashi, Daisuke (sabo2)、Vollmert, Robert 及 pzprjs 贡献者；附 <a href="./licenses/pzprjs-reference-LICENSE.txt">MIT 原许可及署名</a>。</p>
+<h2>第三方软件</h2><ul>
+<li><a href="https://github.com/pyodide/pyodide/tree/0.27.7">Pyodide 0.27.7</a> — Pyodide contributors；MPL 2.0。<a href="./runtime/LICENSE-Pyodide.txt">许可文本</a>；<a href="https://github.com/pyodide/pyodide/releases/tag/0.27.7">对应版本源码与发布</a>。</li>
+<li><a href="https://www.python.org/downloads/release/python-3127/">CPython 3.12.7</a> — Python Software Foundation 及贡献者；<a href="./runtime/LICENSE-Python.txt">完整许可与历史声明</a>。</li>
+<li><a href="https://github.com/dgreensp/cadical-wasm">cadical-wasm 0.1.2</a> — David Greenspan；<a href="./vendor/cadical/LICENSE-wrapper.txt">MIT</a>；<a href="https://registry.npmjs.org/cadical-wasm/-/cadical-wasm-0.1.2.tgz">对应软件包</a>。</li>
+<li><a href="https://github.com/arminbiere/cadical/tree/rel-3.0.1">CaDiCaL 3.0.1</a> — Armin Biere 等贡献者；<a href="./vendor/cadical/LICENSE-CaDiCaL.txt">MIT（含全部原有署名）</a>。</li>
+</ul><p><strong><a href="./licenses/index.html">完整第三方声明与对应源码获取方式</a></strong>（含 Emscripten、musl、libc++、compiler-rt、libffi、hiwire、zlib、bzip2、StackFrame、Unicode 数据及 Python 内嵌组件等）。</p><p>第三方许可仅适用于各相应组件。项目未使用第三方图片、字体文件或音乐；盘面和棋子由 CSS 绘制。计算在浏览器本地完成。</p></main></body></html>
